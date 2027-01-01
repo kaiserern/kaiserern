@@ -30,27 +30,28 @@ MONO = ("ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,"
 THEMES = {
     "dark": {
         "bg": "#0d1117",
-        "stroke": "#232a34",
+        "stroke": "#2c3541",
         "name": "#e6edf3",
-        "muted": "#8b949e",
-        "label": "#6e7681",
-        "value": "#c9d1d9",
+        "muted": "#9aa4af",
+        "label": "#7d8590",
+        "value": "#e6edf3",
         "accent": "#d29922",
     },
     "light": {
         "bg": "#ffffff",
-        "stroke": "#d8dee4",
+        "stroke": "#cfd7de",
         "name": "#1f2328",
-        "muted": "#59636e",
-        "label": "#6e7781",
+        "muted": "#57606a",
+        "label": "#57606a",
         "value": "#1f2328",
         "accent": "#9a6700",
     },
 }
 
 W = 880
+H = 160
 PAD = 44
-RULE_Y = 104
+COL_X = (44, 246, 448, 650)
 
 
 def token() -> str:
@@ -125,63 +126,47 @@ def nfmt(n: int) -> str:
 
 
 def build_svg(d: dict, t: dict) -> str:
-    label_x = PAD
-    value_x = PAD + 104
     right_x = W - PAD
-
-    now = f"{d['flagship']} — Solana execution bot · Shoal — Go orchestrator"
-    stack = "Go · TypeScript · Python · PostgreSQL · SQLite · Solana"
-    work = f"{d['repos']} public repos · most of the work sits in private ones"
-
-    rows = [("NOW", now), ("STACK", stack), ("OPEN", work)]
-    row_y = [148, 184, 220]
-    height = 268
-
-    # header stats, right aligned on the identity band
-    head = (f"{nfmt(d['flagship_stars'])} stars · "
-            f"{nfmt(d['flagship_forks'])} forks · "
-            f"{nfmt(d['contrib'])} contributions (12 mo)")
+    cols = (
+        ("PUBLIC REPOS", nfmt(d["repos"])),
+        ("STARS", nfmt(d["stars"])),
+        ("FORKS", nfmt(d["forks"])),
+        ("CONTRIBUTIONS · 12 MO", nfmt(d["contrib"])),
+    )
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" '
-        f'height="{height}" viewBox="0 0 {W} {height}" '
-        f'role="img" aria-labelledby="t">',
-        f'<title id="t">{esc(d["name"])} — infrastructure, trading systems, '
-        f'payment integrations</title>',
-        f'<rect width="{W}" height="{height}" fill="{t["bg"]}"/>',
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" '
+        f'height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">',
+        f'<title id="t">{nfmt(d["repos"])} public repos · '
+        f'{nfmt(d["stars"])} stars · {nfmt(d["forks"])} forks · '
+        f'{nfmt(d["contrib"])} contributions in the last 12 months — '
+        f'live from the GitHub API, rebuilt daily</title>',
+        f'<rect width="{W}" height="{H}" rx="8" fill="{t["bg"]}"/>',
+        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="7.5" '
         f'fill="none" stroke="{t["stroke"]}"/>',
-        # identity
-        f'<text x="{label_x}" y="54" font-family="{MONO}" font-size="25" '
-        f'font-weight="600" letter-spacing="2.4" fill="{t["name"]}">'
-        f'{esc(d["name"])}</text>',
-        f'<text x="{right_x}" y="52" text-anchor="end" font-family="{MONO}" '
-        f'font-size="11.5" letter-spacing="0.4" fill="{t["muted"]}">'
-        f'{esc(head)}</text>',
-        f'<circle cx="{label_x + 5}" cy="80" r="3.5" fill="{t["accent"]}"/>',
-        f'<text x="{label_x + 18}" y="84" font-family="{MONO}" '
-        f'font-size="12" letter-spacing="0.5" fill="{t["muted"]}">'
-        f'@{esc(d["login"])} · {esc(d["location"])} · infrastructure, '
-        f'trading systems, payment integrations</text>',
-        f'<line x1="{PAD}" y1="{RULE_Y}" x2="{right_x}" y2="{RULE_Y}" '
+        # live signal header
+        f'<circle cx="{PAD + 5}" cy="29" r="3.4" fill="{t["accent"]}"/>',
+        f'<text x="{PAD + 18}" y="33" font-family="{MONO}" font-size="10" '
+        f'font-weight="600" letter-spacing="2" fill="{t["muted"]}">'
+        f'LIVE FROM THE GITHUB API</text>',
+        f'<text x="{right_x}" y="33" text-anchor="end" font-family="{MONO}" '
+        f'font-size="10" letter-spacing="1.2" fill="{t["label"]}">'
+        f'@{esc(d["login"])} · REBUILT DAILY</text>',
+        f'<line x1="{PAD}" y1="50" x2="{right_x}" y2="50" '
         f'stroke="{t["stroke"]}"/>',
     ]
 
-    for (label, value), y in zip(rows, row_y):
+    for x, (label, value) in zip(COL_X, cols):
         parts.append(
-            f'<text x="{label_x}" y="{y}" font-family="{MONO}" font-size="10.5" '
-            f'letter-spacing="2" fill="{t["label"]}">{label}</text>'
+            f'<text x="{x}" y="78" font-family="{MONO}" font-size="9.5" '
+            f'letter-spacing="1.8" fill="{t["label"]}">{label}</text>'
         )
         parts.append(
-            f'<text x="{value_x}" y="{y}" font-family="{MONO}" font-size="13" '
-            f'fill="{t["value"]}">{esc(value)}</text>'
+            f'<text x="{x}" y="126" font-family="{MONO}" font-size="34" '
+            f'font-weight="600" letter-spacing="-0.5" fill="{t["value"]}">'
+            f'{esc(value)}</text>'
         )
 
-    parts.append(
-        f'<text x="{right_x}" y="{height - 20}" text-anchor="end" '
-        f'font-family="{MONO}" font-size="9.5" letter-spacing="0.8" '
-        f'fill="{t["label"]}">GENERATED FROM THE GITHUB API · REBUILT DAILY</text>'
-    )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 

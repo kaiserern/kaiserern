@@ -60,14 +60,22 @@ THEME = {
                   stripe="#f6f8fa"),
 }
 
+import re
+
+
+def _flatten_picture(match: "re.Match[str]", name: str) -> str:
+    """Pin every <picture> to the theme under test (headless reports light only)."""
+    block = match.group(0)
+    block = re.sub(r"<source\b[^>]*>", "", block)
+    if name == "dark":
+        block = re.sub(r'src="([^"]+)-light\.', r'src="\1-dark.', block)
+    else:
+        block = re.sub(r'src="([^"]+)-dark\.', r'src="\1-light.', block)
+    return block
+
+
 for name, theme in THEME.items():
-    # The headless browser reports a light color scheme, so <picture> would pick
-    # the light card in both previews. Pin the card to the variant under test.
-    import re
-    rendered = re.sub(
-        r"<picture>.*?</picture>",
-        f'<img src="assets/status-{name}.svg" alt="status card" width="880">',
-        body, flags=re.S)
+    rendered = re.sub(r"<picture>.*?</picture>", lambda m: _flatten_picture(m, name), body, flags=re.S)
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>kaiserern profile README — {name} preview</title>
 <style>{CSS % theme}</style></head><body><div class="wrap">
